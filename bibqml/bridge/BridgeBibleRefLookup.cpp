@@ -1,13 +1,16 @@
 #include "bibqml/bridge/BridgeBibleRefLookup.hpp"
 #include "bibqml/util/ScriptureAccess.hpp"
 
-#include <arcstd/execution/launch.hpp>
+#include <arcstd/execution/scope.hpp>
+#include <arcstd/util/exception.hpp>
 #include <arcstd/util/format.hpp>
 #include <arcstd/util/log.hpp>
 #include <bibstd/workflow/workflow_bible_ref_lookup.hpp>
 #include <bibstd/workflow/workflow_scripture.hpp>
 
 #include <QMetaObject>
+
+#include <exception>
 
 namespace bibqml
 {
@@ -90,12 +93,17 @@ void BridgeBibleRefLookup::start(std::vector<bibstd::bible::reference_range>&& r
       emit runningChanged(running_);
     }
   };
-  auto lookup = [this, params, finish = std::move(finish)]() mutable
+  auto lookup = [this, params, finish]() mutable
   {
     workflowBibleRefLookup_->lookup(params);
     QMetaObject::invokeMethod(this, std::move(finish), Qt::QueuedConnection);
   };
-  arcstd::execution::launch(std::move(lookup), scope_);
+  auto failed = [this, finish](const std::exception_ptr& error) mutable
+  {
+    LOG_ERROR("bible reference lookup failed: {}", arcstd::util::exception_report(error));
+    QMetaObject::invokeMethod(this, std::move(finish), Qt::QueuedConnection);
+  };
+  scope_.launch(std::move(lookup), std::move(failed));
 }
 
 } // namespace bibqml

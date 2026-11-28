@@ -273,8 +273,8 @@ struct placement final
 ///
 auto place(const bibocr::data::screen_rect_type rect) -> std::optional<placement>
 {
-  const auto width = numeric_cast<std::int32_t>(arcstd::math::size(rect.horizontal_range()));
-  const auto height = numeric_cast<std::int32_t>(arcstd::math::size(rect.vertical_range()));
+  const auto width = arcstd::util::numeric_cast_rt<std::int32_t>(arcstd::math::size(rect.horizontal_range()));
+  const auto height = arcstd::util::numeric_cast_rt<std::int32_t>(arcstd::math::size(rect.vertical_range()));
   if(width == 0 || height == 0)
   {
     return std::nullopt;
@@ -304,8 +304,8 @@ auto place(const bibocr::data::screen_rect_type rect) -> std::optional<placement
   }
   return placement{
     .handle = handle,
-    .monitor_width = numeric_cast<std::int32_t>(bounds.right - bounds.left),
-    .monitor_height = numeric_cast<std::int32_t>(bounds.bottom - bounds.top),
+    .monitor_width = arcstd::util::numeric_cast_rt<std::int32_t>(bounds.right - bounds.left),
+    .monitor_height = arcstd::util::numeric_cast_rt<std::int32_t>(bounds.bottom - bounds.top),
     .region = {.x = origin.x() - bounds.left, .y = origin.y() - bounds.top, .width = width, .height = height}
   };
 }

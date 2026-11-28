@@ -5,8 +5,7 @@
 #include <arcstd/util/non_owning_ptr.hpp>
 #include <arcstd/util/numeric_cast.hpp>
 #include <arcstd/util/ranges.hpp>
-
-#include <arcstd/system/windows/win.hpp>
+#include <bibstd/system/windows/win.hpp>
 
 #include <algorithm>
 #include <cassert>
@@ -37,8 +36,8 @@ auto capture_gdi(const bibocr::data::screen_rect_type rect, bibocr::data::pixel_
   HDC hdc = GetDC(nullptr);
   HBITMAP bitmap = [&]
   {
-    const auto hr = numeric_cast<int>(arcstd::math::size(rect.horizontal_range()));
-    const auto vr = numeric_cast<int>(arcstd::math::size(rect.vertical_range()));
+    const auto hr = arcstd::util::numeric_cast_rt<int>(arcstd::math::size(rect.horizontal_range()));
+    const auto vr = arcstd::util::numeric_cast_rt<int>(arcstd::math::size(rect.vertical_range()));
 
     HDC sdc = CreateCompatibleDC(hdc);
     auto* hbitmap = CreateCompatibleBitmap(hdc, hr, vr);
@@ -78,8 +77,8 @@ auto capture_gdi(const bibocr::data::screen_rect_type rect, bibocr::data::pixel_
   // The rows are kept in reversed order: tesseract has its origin at the bottom left,
   // the Windows screen at the top left.
   const auto byte_count = info.bmiHeader.biBitCount / 8;
-  const auto height = numeric_cast<std::uint32_t>(info.bmiHeader.biHeight);
-  const auto width = numeric_cast<std::uint32_t>(info.bmiHeader.biWidth);
+  const auto height = arcstd::util::numeric_cast_rt<std::uint32_t>(info.bmiHeader.biHeight);
+  const auto width = arcstd::util::numeric_cast_rt<std::uint32_t>(info.bmiHeader.biWidth);
 
   pix = bibocr::data::pixel_plane_type(width, height);
   std::ranges::for_each(

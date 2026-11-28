@@ -164,7 +164,10 @@ auto device::read_region(const texture_type& source, const region reg, pixel_pla
   // The kept frame can be older than the region: a monitor that just changed resolution is
   // captured at its former size until the next frame arrives
   const auto desc = describe(source);
-  if(numeric_cast<UINT>(reg.x + reg.width) > desc.Width || numeric_cast<UINT>(reg.y + reg.height) > desc.Height)
+  if(
+    arcstd::util::numeric_cast_rt<UINT>(reg.x + reg.width) > desc.Width ||
+    arcstd::util::numeric_cast_rt<UINT>(reg.y + reg.height) > desc.Height
+  )
   {
     return false;
   }
@@ -174,15 +177,17 @@ auto device::read_region(const texture_type& source, const region reg, pixel_pla
   }
 
   const D3D11_BOX box = {
-    .left = numeric_cast<UINT>(reg.x),
-    .top = numeric_cast<UINT>(reg.y),
+    .left = arcstd::util::numeric_cast_rt<UINT>(reg.x),
+    .top = arcstd::util::numeric_cast_rt<UINT>(reg.y),
     .front = 0,
-    .right = numeric_cast<UINT>(reg.x + reg.width),
-    .bottom = numeric_cast<UINT>(reg.y + reg.height),
+    .right = arcstd::util::numeric_cast_rt<UINT>(reg.x + reg.width),
+    .bottom = arcstd::util::numeric_cast_rt<UINT>(reg.y + reg.height),
     .back = 1
   };
   context_->CopySubresourceRegion(staging_.get(), 0, 0, 0, 0, source.get(), 0, &box);
-  pix = pixel_plane_type(numeric_cast<std::uint32_t>(reg.width), numeric_cast<std::uint32_t>(reg.height));
+  pix = pixel_plane_type(
+    arcstd::util::numeric_cast_rt<std::uint32_t>(reg.width), arcstd::util::numeric_cast_rt<std::uint32_t>(reg.height)
+  );
 
   D3D11_MAPPED_SUBRESOURCE mapped = {};
   if(const auto hr = context_->Map(staging_.get(), 0, D3D11_MAP_READ, 0, &mapped); FAILED(hr))
@@ -194,9 +199,9 @@ auto device::read_region(const texture_type& source, const region reg, pixel_pla
 
   // Both the texture rows and the pixels run from the topmost row down, so the rows map straight
   // onto each other. Only the stride differs, the texture pads its rows.
-  const auto width = numeric_cast<std::size_t>(reg.width);
-  const auto row_pitch = numeric_cast<std::size_t>(mapped.RowPitch);
-  for(const auto row : arcstd::util::ranges::index_view_to(numeric_cast<std::size_t>(reg.height)))
+  const auto width = arcstd::util::numeric_cast_rt<std::size_t>(reg.width);
+  const auto row_pitch = arcstd::util::numeric_cast_rt<std::size_t>(mapped.RowPitch);
+  for(const auto row : arcstd::util::ranges::index_view_to(arcstd::util::numeric_cast_rt<std::size_t>(reg.height)))
   {
     const auto* const source_row = static_cast<const std::uint8_t*>(mapped.pData) + (row * row_pitch);
     for(const auto column : arcstd::util::ranges::index_view_to(width))
@@ -224,8 +229,8 @@ auto device::prepare_staging(const std::int32_t width, const std::int32_t height
   staging_height_ = 0;
 
   D3D11_TEXTURE2D_DESC desc = {};
-  desc.Width = numeric_cast<UINT>(width);
-  desc.Height = numeric_cast<UINT>(height);
+  desc.Width = arcstd::util::numeric_cast_rt<UINT>(width);
+  desc.Height = arcstd::util::numeric_cast_rt<UINT>(height);
   desc.MipLevels = 1;
   desc.ArraySize = 1;
   desc.Format = DXGI_FORMAT_B8G8R8A8_UNORM;

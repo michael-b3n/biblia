@@ -1,8 +1,7 @@
 #include "bibstd/system/screen.hpp"
+#include "bibstd/system/windows/win.hpp"
 
 #include <arcstd/util/numeric_cast.hpp>
-
-#include <arcstd/system/windows/win.hpp>
 
 namespace bibstd::system
 {
@@ -57,8 +56,12 @@ auto screen::window_at(const screen_coordinates_type coordinates) -> std::option
     if(static_cast<bool>(GetWindowRect(hwnd, &rect)))
     {
       return screen_rect_type(
-        arcstd::math::coordinates{numeric_cast<std::int32_t>(rect.left), numeric_cast<std::int32_t>(rect.bottom)},
-        arcstd::math::coordinates{numeric_cast<std::int32_t>(rect.right), numeric_cast<std::int32_t>(rect.top)}
+        arcstd::math::coordinates{
+          arcstd::util::numeric_cast_rt<std::int32_t>(rect.left), arcstd::util::numeric_cast_rt<std::int32_t>(rect.bottom)
+        },
+        arcstd::math::coordinates{
+          arcstd::util::numeric_cast_rt<std::int32_t>(rect.right), arcstd::util::numeric_cast_rt<std::int32_t>(rect.top)
+        }
       );
     }
   }
@@ -83,8 +86,12 @@ auto screen::monitor_at(const screen_coordinates_type coordinates) -> std::optio
   }
   decltype(auto) rect = info.rcMonitor;
   return screen_rect_type(
-    arcstd::math::coordinates{numeric_cast<std::int32_t>(rect.left), numeric_cast<std::int32_t>(rect.top)},
-    arcstd::math::coordinates{numeric_cast<std::int32_t>(rect.right), numeric_cast<std::int32_t>(rect.bottom)}
+    arcstd::math::coordinates{
+      arcstd::util::numeric_cast_rt<std::int32_t>(rect.left), arcstd::util::numeric_cast_rt<std::int32_t>(rect.top)
+    },
+    arcstd::math::coordinates{
+      arcstd::util::numeric_cast_rt<std::int32_t>(rect.right), arcstd::util::numeric_cast_rt<std::int32_t>(rect.bottom)
+    }
   );
 }
 

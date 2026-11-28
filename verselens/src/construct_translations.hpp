@@ -4,10 +4,11 @@
 
 #include <bibqml/translation/Translations.hpp>
 
-#include <arcstd/framework/queued_connections.hpp>
-#include <arcstd/framework/setting.hpp>
+#include <arcstd/setting/setting.hpp>
+#include <arcstd/signal/queued_connections.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
 
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -16,11 +17,11 @@ namespace verselens
 {
 
 ///
-/// Read the language the display names are written in from the settings file. The file is only
+/// Read the language the display names are written in from the settings file in \p data_folder. The file is only
 /// read, which lets an instance owning no settings display the language of the one that does.
 /// \return language, std::nullopt if the file holds none
 ///
-[[nodiscard]] auto read_language_setting() -> std::optional<std::string>;
+[[nodiscard]] auto read_language_setting(const std::filesystem::path& data_folder) -> std::optional<std::string>;
 
 ///
 /// Translations of the application: owns the QML translations singleton and keeps its language in sync with the
@@ -30,8 +31,8 @@ class translations_instance final
 {
   // Variables
   const std::unique_ptr<bibqml::Translations> translations_;
-  const arcstd::util::non_owning_ptr<arcstd::framework::setting<std::string>> language_setting_;
-  arcstd::framework::queued_connections connections_;
+  const arcstd::util::non_owning_ptr<arcstd::setting::setting<std::string>> language_setting_;
+  arcstd::signal::queued_connections connections_;
 
 public: // Typedefs
   using language_setting_type = decltype(language_setting_);
