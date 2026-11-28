@@ -1,6 +1,6 @@
 #include "bibstd/system/tray.hpp"
 
-#include <arcstd/execution/launch.hpp>
+#include <arcstd/execution/scope.hpp>
 #include <arcstd/util/exception.hpp>
 #include <arcstd/util/log.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
@@ -95,7 +95,7 @@ auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> ar
     try
     {
       scope_ = std::make_unique<arcstd::execution::scope>();
-      loop_ = std::make_unique<arcstd::system::message_loop>();
+      loop_ = std::make_unique<message_loop>();
     }
     catch(...)
     {
@@ -106,7 +106,7 @@ auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> ar
     auto create = [&, scope = arcstd::util::non_owning_ptr<arcstd::execution::scope>{scope_.get()}]
     {
       // The callbacks are called by the tray on the loop thread and run on the thread pool
-      const auto run = [scope](std::function<void()> f) { arcstd::execution::launch(std::move(f), *scope); };
+      const auto run = [scope](std::function<void()> f) { scope->launch(std::move(f)); };
       const auto void_callback_wrapper = [run](const auto& callback) { return [callback, run]() { run(callback); }; };
       const auto toggle_callback_wrapper = [run](const auto& callback)
       { return [callback, run](bool flag) { run(callback(flag)); }; };
@@ -126,7 +126,7 @@ auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> ar
         }
       );
     };
-    const auto loop = arcstd::util::non_owning_ptr<arcstd::system::message_loop>{loop_.get()};
+    const auto loop = arcstd::util::non_owning_ptr<message_loop>{loop_.get()};
     // Released first: an exception of the tray reaches the caller, the guard then closes what exists
     lock.unlock();
     loop->call(create);

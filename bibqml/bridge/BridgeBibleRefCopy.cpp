@@ -1,13 +1,15 @@
 #include "bibqml/bridge/BridgeBibleRefCopy.hpp"
 #include "bibqml/util/ScriptureAccess.hpp"
 
-#include <arcstd/execution/launch.hpp>
+#include <arcstd/execution/scope.hpp>
+#include <arcstd/util/exception.hpp>
 #include <arcstd/util/log.hpp>
 #include <bibstd/workflow/workflow_bible_ref_copy.hpp>
 #include <bibstd/workflow/workflow_scripture.hpp>
 
 #include <QMetaObject>
 
+#include <exception>
 #include <utility>
 
 namespace bibqml
@@ -51,7 +53,7 @@ void BridgeBibleRefCopy::copy(
   running_ = true;
   emit runningChanged(running_);
   LOG_DEBUG("start bible reference copy: reference=\"{}\"", params->range);
-  auto finish = [this](const bool copied)
+  const auto finish = [this](const bool copied)
   {
     running_ = false;
     emit runningChanged(running_);
@@ -60,12 +62,17 @@ void BridgeBibleRefCopy::copy(
       emit this->copied();
     }
   };
-  auto copy = [this, params, finish = std::move(finish)]()
+  auto copy = [this, params, finish]()
   {
     const auto copied = workflowBibleRefCopy_->copy(params);
     QMetaObject::invokeMethod(this, [finish, copied]() { finish(copied); }, Qt::QueuedConnection);
   };
-  arcstd::execution::launch(std::move(copy), scope_);
+  auto failed = [this, finish](const std::exception_ptr& error)
+  {
+    LOG_ERROR("bible reference copy failed: {}", arcstd::util::exception_report(error));
+    QMetaObject::invokeMethod(this, [finish]() { finish(false); }, Qt::QueuedConnection);
+  };
+  scope_.launch(std::move(copy), std::move(failed));
 }
 
 ///

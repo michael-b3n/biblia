@@ -313,8 +313,9 @@ struct line_words final
 [[nodiscard]] auto character_boxes_of(const auto& word) -> std::vector<std::remove_cvref_t<decltype(word.bounding_box)>>
 {
   const auto word_h_range = arcstd::math::size(word.bounding_box.horizontal_range());
-  const auto char_width_approx = word_h_range / numeric_cast<decltype(word_h_range)>(word.text.size());
-  const auto char_width_approx_signed = numeric_cast<std::make_signed_t<decltype(char_width_approx)>>(char_width_approx);
+  const auto char_width_approx = word_h_range / arcstd::util::numeric_cast_rt<decltype(word_h_range)>(word.text.size());
+  const auto char_width_approx_signed =
+    arcstd::util::numeric_cast_rt<std::make_signed_t<decltype(char_width_approx)>>(char_width_approx);
   const auto word_origin = word.bounding_box.origin();
 
   return arcstd::util::ranges::index_view_to(word.text.size()) |
@@ -528,7 +529,7 @@ struct line_words final
   -> bibocr::data::screen_rect_type
 {
   const auto padding = arcstd::math::size(line.vertical_range()) / 2;
-  const auto signed_padding = numeric_cast<bibocr::data::screen_rect_type::value_type>(padding);
+  const auto signed_padding = arcstd::util::numeric_cast_rt<bibocr::data::screen_rect_type::value_type>(padding);
   return bibocr::data::screen_rect_type{
     arcstd::math::coordinates(area.origin().x() - signed_padding, area.origin().y() - signed_padding),
     arcstd::math::size(area.horizontal_range()) + (2 * padding),

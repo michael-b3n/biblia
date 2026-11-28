@@ -155,8 +155,8 @@ auto ocr_engine_tesseract::initialize(
       tesseract_->Clear();
       return;
     }
-    width = numeric_cast<decltype(width)>(arcstd::math::size(clipped->horizontal_range()));
-    height = numeric_cast<decltype(height)>(arcstd::math::size(clipped->vertical_range()));
+    width = arcstd::util::numeric_cast_rt<decltype(width)>(arcstd::math::size(clipped->horizontal_range()));
+    height = arcstd::util::numeric_cast_rt<decltype(height)>(arcstd::math::size(clipped->vertical_range()));
     image_data_.resize(image.data_view_size(*clipped));
     std::ranges::copy(image.data_view(*clipped), image_data_.begin());
   }

@@ -1,13 +1,15 @@
 #include "bibqml/bridge/BridgeScripture.hpp"
 
 #include <arcqml/util/LocalPath.hpp>
-#include <arcstd/execution/launch.hpp>
+#include <arcstd/execution/scope.hpp>
+#include <arcstd/util/exception.hpp>
 #include <arcstd/util/log.hpp>
 #include <bibstd/workflow/workflow_scripture.hpp>
 
 #include <QMetaObject>
 
 #include <cstddef>
+#include <exception>
 #include <utility>
 
 namespace bibqml
@@ -63,18 +65,23 @@ void BridgeScripture::importFiles(const QList<QUrl>& files)
   LOG_DEBUG("start scripture import: files={}", sources.size());
   const auto params = bibstd::workflow::workflow_scripture::import_params{{.sources = std::move(sources)}};
   setReading(true);
-  auto finish = [this](const std::size_t imported)
+  const auto finish = [this](const std::size_t imported)
   {
     setReading(false);
     updateAvailable();
     emit importEnded(static_cast<int>(imported));
   };
-  auto import = [this, params, finish = std::move(finish)]()
+  auto import = [this, params, finish]()
   {
     const auto imported = workflowScripture_->import_scriptures(params);
     QMetaObject::invokeMethod(this, [finish, imported]() { finish(imported); }, Qt::QueuedConnection);
   };
-  arcstd::execution::launch(std::move(import), scope_);
+  auto failed = [this, finish](const std::exception_ptr& error)
+  {
+    LOG_ERROR("scripture import failed: {}", arcstd::util::exception_report(error));
+    QMetaObject::invokeMethod(this, [finish]() { finish(0); }, Qt::QueuedConnection);
+  };
+  scope_.launch(std::move(import), std::move(failed));
 }
 
 ///
@@ -91,7 +98,12 @@ void BridgeScripture::reload()
     workflowScripture_->reload_scriptures();
     QMetaObject::invokeMethod(this, [this]() { setReading(false); }, Qt::QueuedConnection);
   };
-  arcstd::execution::launch(std::move(read), scope_);
+  auto failed = [this](const std::exception_ptr& error)
+  {
+    LOG_ERROR("scripture reload failed: {}", arcstd::util::exception_report(error));
+    QMetaObject::invokeMethod(this, [this]() { setReading(false); }, Qt::QueuedConnection);
+  };
+  scope_.launch(std::move(read), std::move(failed));
 }
 
 ///

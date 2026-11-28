@@ -29,7 +29,6 @@ endif()
 #
 #
 #
-set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -72,6 +71,7 @@ enable_testing()
 # The general libraries, see arca/README.md. Their tests run here too, bibstd_test uses their helpers.
 set(ARCA_BUILD_TESTS ON)
 add_subdirectory(arca)
+add_subdirectory(libs_external/sfsm)
 add_subdirectory(libs_external/traypp)
 
 add_compile_options(-Wswitch-enum)

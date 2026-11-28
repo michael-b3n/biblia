@@ -142,9 +142,12 @@ auto ocr_engine_windows::recognize() const -> recognition_data
     const auto to_word_data = [](const auto& w)
     {
       const auto rect = w.BoundingRect();
-      const auto origin = arcstd::math::coordinates{numeric_cast<std::int32_t>(rect.X), numeric_cast<std::int32_t>(rect.Y)};
+      const auto origin = arcstd::math::coordinates{
+        arcstd::util::numeric_cast_rt<std::int32_t>(rect.X), arcstd::util::numeric_cast_rt<std::int32_t>(rect.Y)
+      };
       const auto corner = arcstd::math::coordinates{
-        origin.x() + numeric_cast<std::int32_t>(rect.Width), origin.y() + numeric_cast<std::int32_t>(rect.Height)
+        origin.x() + arcstd::util::numeric_cast_rt<std::int32_t>(rect.Width),
+        origin.y() + arcstd::util::numeric_cast_rt<std::int32_t>(rect.Height)
       };
       return word{winrt::to_string(w.Text()), bounding_box_type(origin, corner)};
     };
@@ -201,8 +204,8 @@ auto ocr_engine_windows::create_bitmap(
   // Create SoftwareBitmap with Bgra8 format (alpha ignored since screen captures have no alpha)
   bitmap_ = winrt_imaging::SoftwareBitmap(
     winrt_imaging::BitmapPixelFormat::Bgra8,
-    numeric_cast<int>(width),
-    numeric_cast<int>(height),
+    arcstd::util::numeric_cast_rt<int>(width),
+    arcstd::util::numeric_cast_rt<int>(height),
     winrt_imaging::BitmapAlphaMode::Ignore
   );
 

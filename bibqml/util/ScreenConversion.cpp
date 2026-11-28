@@ -52,7 +52,7 @@ struct MonitorMapping final
 [[nodiscard]] auto scaled(const std::int64_t nativePixels, const int deviceIndependentSize, const std::uint32_t nativeSize)
   -> int
 {
-  return numeric_cast<int>(
+  return arcstd::util::numeric_cast_rt<int>(
     std::lround(static_cast<qreal>(nativePixels) * static_cast<qreal>(deviceIndependentSize) / static_cast<qreal>(nativeSize))
   );
 }
