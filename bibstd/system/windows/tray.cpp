@@ -43,7 +43,8 @@ namespace
 
 ///
 ///
-auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> arcstd::util::shared_scope_guard
+auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries, arcstd::execution::scope_factory& scope_factory)
+  -> arcstd::util::shared_scope_guard
 {
   static arcstd::util::shared_scope_guard::creator guard_creator;
   static std::condition_variable cv_init;
@@ -94,7 +95,7 @@ auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> ar
     active_ = true;
     try
     {
-      scope_ = std::make_unique<arcstd::execution::scope>();
+      scope_ = scope_factory.make_scope();
       loop_ = std::make_unique<message_loop>();
     }
     catch(...)
@@ -106,7 +107,7 @@ auto tray::init(const icon_buffer icon, std::vector<entry_type>&& entries) -> ar
     auto create = [&, scope = arcstd::util::non_owning_ptr<arcstd::execution::scope>{scope_.get()}]
     {
       // The callbacks are called by the tray on the loop thread and run on the thread pool
-      const auto run = [scope](std::function<void()> f) { scope->launch(std::move(f)); };
+      const auto run = [scope](std::function<void()> f) { scope->launch(std::move(f), {}); };
       const auto void_callback_wrapper = [run](const auto& callback) { return [callback, run]() { run(callback); }; };
       const auto toggle_callback_wrapper = [run](const auto& callback)
       { return [callback, run](bool flag) { run(callback(flag)); }; };

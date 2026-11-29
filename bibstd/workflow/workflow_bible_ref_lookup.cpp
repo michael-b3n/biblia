@@ -53,10 +53,13 @@ workflow_bible_ref_lookup_settings::workflow_bible_ref_lookup_settings(
 ///
 ///
 workflow_bible_ref_lookup::workflow_bible_ref_lookup(
-  std::shared_ptr<arcstd::setting::setting_store> setting_store, std::shared_ptr<arcstd::lua::lua_engine> lua_engine
+  std::shared_ptr<arcstd::setting::setting_store> setting_store,
+  std::shared_ptr<arcstd::lua::lua_engine> lua_engine,
+  arcstd::execution::scope_factory& scope_factory
 )
   : workflow_base{std::move(setting_store)}
   , lua_engine_{std::move(lua_engine)}
+  , connections_{scope_factory}
 {
   const auto translations_changed = [this]()
   {

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/signal/queued_connections.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
 #include <bibstd/bible/reference.hpp>
@@ -108,7 +109,7 @@ class ScriptureListModel final : public QAbstractListModel
   int referenceRow_{0};
   QString scriptureCopyright_;
   arcstd::signal::queued_connections connections_;
-  arcstd::execution::scope scope_;
+  std::unique_ptr<arcstd::execution::scope> scope_;
   const std::unique_ptr<MachineHolder> machine_;
 
 public: // Typedefs
@@ -129,6 +130,7 @@ public: // Typedefs
 public: // Structors
   explicit ScriptureListModel(
     std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+    arcstd::execution::scope_factory& scopeFactory,
     arcstd::util::non_owning_ptr<QObject> parent = nullptr
   );
   ~ScriptureListModel() noexcept override;

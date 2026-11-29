@@ -1,6 +1,7 @@
 #pragma once
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
 #include <bibstd/bible/reference_range.hpp>
 #include <bibstd/workflow/process_params.hpp>
@@ -38,12 +39,13 @@ class BridgeBibleRefLookup final : public QObject
   const std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture_;
   bibstd::workflow::process_id_type processId_;
   bool running_{false};
-  arcstd::execution::scope scope_;
+  std::unique_ptr<arcstd::execution::scope> scope_;
 
 public: // Structors
   explicit BridgeBibleRefLookup(
     std::shared_ptr<bibstd::workflow::workflow_bible_ref_lookup> workflowBibleRefLookup,
     std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+    arcstd::execution::scope_factory& scopeFactory,
     arcstd::util::non_owning_ptr<QObject> parent = nullptr
   );
   ~BridgeBibleRefLookup() noexcept override;

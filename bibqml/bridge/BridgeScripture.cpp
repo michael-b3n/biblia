@@ -18,10 +18,14 @@ namespace bibqml
 ///
 ///
 BridgeScripture::BridgeScripture(
-  std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture, const arcstd::util::non_owning_ptr<QObject> parent
+  std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+  arcstd::execution::scope_factory& scopeFactory,
+  const arcstd::util::non_owning_ptr<QObject> parent
 )
   : QObject{parent}
   , workflowScripture_{std::move(workflowScripture)}
+  , connections_{scopeFactory}
+  , scope_{scopeFactory.make_scope()}
 {
   // Scripts add scriptures once they are loaded
   workflowScripture_->connect_queued(
@@ -81,7 +85,7 @@ void BridgeScripture::importFiles(const QList<QUrl>& files)
     LOG_ERROR("scripture import failed: {}", arcstd::util::exception_report(error));
     QMetaObject::invokeMethod(this, [finish]() { finish(0); }, Qt::QueuedConnection);
   };
-  scope_.launch(std::move(import), std::move(failed));
+  scope_->launch(std::move(import), std::move(failed));
 }
 
 ///
@@ -103,7 +107,7 @@ void BridgeScripture::reload()
     LOG_ERROR("scripture reload failed: {}", arcstd::util::exception_report(error));
     QMetaObject::invokeMethod(this, [this]() { setReading(false); }, Qt::QueuedConnection);
   };
-  scope_.launch(std::move(read), std::move(failed));
+  scope_->launch(std::move(read), std::move(failed));
 }
 
 ///
@@ -111,7 +115,7 @@ void BridgeScripture::reload()
 void BridgeScripture::disconnect()
 {
   connections_.disconnect();
-  scope_.stop();
+  scope_->stop();
 }
 
 ///

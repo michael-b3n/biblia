@@ -1,6 +1,7 @@
 #pragma once
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/signal/queued_connections.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
 
@@ -39,11 +40,12 @@ class BridgeScripture final : public QObject
   bool loaded_{false};
   bool reading_{false};
   arcstd::signal::queued_connections connections_;
-  arcstd::execution::scope scope_;
+  std::unique_ptr<arcstd::execution::scope> scope_;
 
 public: // Structors
   explicit BridgeScripture(
     std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+    arcstd::execution::scope_factory& scopeFactory,
     arcstd::util::non_owning_ptr<QObject> parent = nullptr
   );
   ~BridgeScripture() noexcept override;

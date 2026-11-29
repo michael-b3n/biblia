@@ -18,6 +18,7 @@
 
 #include <arcstd/system/filesystem.hpp>
 #include <arcstd/util/log.hpp>
+#include <bibstd/execution/parallel_scope_factory.hpp>
 #include <bibstd/system/screen.hpp>
 #include <bibstd/system/single_instance.hpp>
 
@@ -89,19 +90,22 @@ int main(int argc, char** argv)
     return EXIT_FAILURE;
   }
 
+  // The scopes of the backend, the bridges and the tray, which all go before it.
+  auto scope_factory = bibstd::execution::parallel_scope_factory{};
+
   // Init backend components.
-  auto backend = verselens::construct_backend(data_folder);
+  auto backend = verselens::construct_backend(data_folder, scope_factory);
 
   // Initialize Qt application.
   verselens::configure_qml_layer();
   QGuiApplication app(argc, argv);
 
   // Note bridge and translations must be declared before engine so they outlive QML objects
-  auto bridge = verselens::construct_bridge(app, backend);
+  auto bridge = verselens::construct_bridge(app, backend, scope_factory);
   verselens::connect_bridge(bridge);
 
   // Init the display names of the frontend. The backend deals with identifiers only.
-  auto translations = verselens::construct_translations(backend);
+  auto translations = verselens::construct_translations(backend, scope_factory);
 
 #ifdef VERSELENS_VELOPACK
   // Keeps the installed app up to date
@@ -113,7 +117,7 @@ int main(int argc, char** argv)
   verselens::connect_engine(engine, app, bridge);
 
   // Start system tray.
-  const auto tray_guard = verselens::construct_tray(app, bridge, translations);
+  const auto tray_guard = verselens::construct_tray(app, bridge, translations, scope_factory);
 
   const auto reval = QGuiApplication::exec();
 

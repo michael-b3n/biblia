@@ -4,6 +4,7 @@
 
 #include <bibqml/translation/Translations.hpp>
 
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/setting/setting.hpp>
 #include <arcstd/signal/queued_connections.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
@@ -32,7 +33,7 @@ class translations_instance final
   // Variables
   const std::unique_ptr<bibqml::Translations> translations_;
   const arcstd::util::non_owning_ptr<arcstd::setting::setting<std::string>> language_setting_;
-  arcstd::signal::queued_connections connections_;
+  std::optional<arcstd::signal::queued_connections> connections_;
 
 public: // Typedefs
   using language_setting_type = decltype(language_setting_);
@@ -42,10 +43,14 @@ public: // Constants
 
 public: // Structors
   ///
-  /// Construct the translations instance.
+  /// Construct the translations instance, following the language setting in a scope of \p scope_factory.
   /// If no setting is provided, the display names stay in their default language.
   ///
-  translations_instance(std::unique_ptr<bibqml::Translations> translations, language_setting_type language_setting);
+  translations_instance(
+    std::unique_ptr<bibqml::Translations> translations,
+    language_setting_type language_setting,
+    arcstd::execution::scope_factory& scope_factory
+  );
 
   ///
   /// Construct the translations instance without a setting to follow.
@@ -64,10 +69,12 @@ public: // Modifiers
 };
 
 ///
-/// Initialize the translations compiled into the application, in the language of the language setting.
+/// Initialize the translations compiled into the application, in the language of the language setting, which they
+/// follow in a scope of \p scope_factory.
 /// \return translations instance, holding no display names if they could not be loaded
 ///
-[[nodiscard]] auto construct_translations(backend_instance& backend) -> translations_instance;
+[[nodiscard]] auto construct_translations(backend_instance& backend, arcstd::execution::scope_factory& scope_factory)
+  -> translations_instance;
 
 ///
 /// Initialize the translations of an application that owns no settings.

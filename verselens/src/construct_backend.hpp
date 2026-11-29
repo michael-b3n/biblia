@@ -1,6 +1,7 @@
 #pragma once
 
 #include <arcstd/cache/cache_store.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/lua/lua_engine.hpp>
 #include <arcstd/setting/setting_store.hpp>
 #include <arcstd/web/web_fetcher.hpp>
@@ -30,10 +31,12 @@ struct backend_instance final
 };
 
 ///
-/// Initialize backend components, their data is kept in \p data_folder.
+/// Initialize backend components, their data is kept in \p data_folder, their work runs in scopes of
+/// \p scope_factory.
 /// \return backend instance
 ///
-[[nodiscard]] auto construct_backend(const std::filesystem::path& data_folder) -> backend_instance;
+[[nodiscard]] auto construct_backend(const std::filesystem::path& data_folder, arcstd::execution::scope_factory& scope_factory)
+  -> backend_instance;
 
 ///
 /// Stop the scripts of \p backend for good. Called first once the app ends,

@@ -50,7 +50,9 @@ auto disconnect_bridge(bridge_instance& instance) -> void
 
 ///
 ///
-auto construct_bridge([[maybe_unused]] QGuiApplication& /*app*/, backend_instance& backend) -> bridge_instance
+auto construct_bridge(
+  [[maybe_unused]] QGuiApplication& /*app*/, backend_instance& backend, arcstd::execution::scope_factory& scope_factory
+) -> bridge_instance
 {
   // clang-format off
   auto setting_store = backend.setting_store;
@@ -63,14 +65,14 @@ auto construct_bridge([[maybe_unused]] QGuiApplication& /*app*/, backend_instanc
   auto lua_engine = std::static_pointer_cast<arcstd::lua::lua_engine>(backend.lua_engine);
   return bridge_instance{
     .bridge_application{std::make_unique<bibqml::BridgeApplication>()},
-    .bridge_settings{std::make_unique<arcqml::BridgeSettings>(setting_store)},
-    .settings_list_model{std::make_unique<arcqml::SettingsListModel>(setting_store)},
-    .bridge_bible_ref_ocr{std::make_unique<bibqml::BridgeBibleRefOcr>(workflow_bible_ref_ocr, workflow_bible_ref_ocr_auto, workflow_hotkey, setting_store)},
-    .bridge_bible_ref_lookup{std::make_unique<bibqml::BridgeBibleRefLookup>(workflow_bible_ref_lookup, workflow_scripture)},
-    .bridge_bible_ref_copy{std::make_unique<bibqml::BridgeBibleRefCopy>(workflow_bible_ref_copy, workflow_scripture)},
-    .scripture_list_model{std::make_unique<bibqml::ScriptureListModel>(workflow_scripture)},
-    .bridge_scripture{std::make_unique<bibqml::BridgeScripture>(workflow_scripture)},
-    .bridge_script{std::make_unique<arcqml::BridgeScript>(lua_engine)}
+    .bridge_settings{std::make_unique<arcqml::BridgeSettings>(setting_store, scope_factory)},
+    .settings_list_model{std::make_unique<arcqml::SettingsListModel>(setting_store, scope_factory)},
+    .bridge_bible_ref_ocr{std::make_unique<bibqml::BridgeBibleRefOcr>(workflow_bible_ref_ocr, workflow_bible_ref_ocr_auto, workflow_hotkey, setting_store, scope_factory)},
+    .bridge_bible_ref_lookup{std::make_unique<bibqml::BridgeBibleRefLookup>(workflow_bible_ref_lookup, workflow_scripture, scope_factory)},
+    .bridge_bible_ref_copy{std::make_unique<bibqml::BridgeBibleRefCopy>(workflow_bible_ref_copy, workflow_scripture, scope_factory)},
+    .scripture_list_model{std::make_unique<bibqml::ScriptureListModel>(workflow_scripture, scope_factory)},
+    .bridge_scripture{std::make_unique<bibqml::BridgeScripture>(workflow_scripture, scope_factory)},
+    .bridge_script{std::make_unique<arcqml::BridgeScript>(lua_engine, scope_factory)}
   };
   // clang-format on
 }

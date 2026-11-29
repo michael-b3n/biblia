@@ -49,10 +49,12 @@ struct bridge_instance final
 auto disconnect_bridge(bridge_instance& instance) -> void;
 
 ///
-/// Initialize the bridge instances.
+/// Initialize the bridge instances, their work runs in scopes of \p scope_factory.
 /// \return bridge instance
 ///
-[[nodiscard]] auto construct_bridge(QGuiApplication& app, backend_instance& backend) -> bridge_instance;
+[[nodiscard]] auto construct_bridge(
+  QGuiApplication& app, backend_instance& backend, arcstd::execution::scope_factory& scope_factory
+) -> bridge_instance;
 
 ///
 /// Connect internal signals between bridge components.

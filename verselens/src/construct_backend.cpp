@@ -20,7 +20,8 @@ namespace verselens
 
 ///
 ///
-auto construct_backend(const std::filesystem::path& data_folder) -> backend_instance
+auto construct_backend(const std::filesystem::path& data_folder, arcstd::execution::scope_factory& scope_factory)
+  -> backend_instance
 {
   // Init backend
   // clang-format off
@@ -28,11 +29,11 @@ auto construct_backend(const std::filesystem::path& data_folder) -> backend_inst
   auto lua_engine = std::make_shared<arcstd::lua::lua_engine>(setting_store, bibstd::lua::bundled::all);
   auto web_fetcher = std::make_shared<arcstd::web::web_fetcher>(setting_store, lua_engine);
   auto cache_store = std::make_shared<arcstd::cache::cache_store>(setting_store->data_folder(), lua_engine);
-  auto workflow_hotkey = std::make_shared<bibstd::workflow::workflow_hotkey>(setting_store);
-  auto workflow_scripture = std::make_shared<bibstd::workflow::workflow_scripture>(setting_store, lua_engine);
+  auto workflow_hotkey = std::make_shared<bibstd::workflow::workflow_hotkey>(setting_store, scope_factory);
+  auto workflow_scripture = std::make_shared<bibstd::workflow::workflow_scripture>(setting_store, lua_engine, scope_factory);
   auto workflow_bible_ref_ocr = std::make_shared<bibstd::workflow::workflow_bible_ref_ocr>(setting_store, workflow_scripture);
   auto workflow_bible_ref_ocr_auto = std::make_shared<bibstd::workflow::workflow_bible_ref_ocr_auto>(setting_store, workflow_bible_ref_ocr);
-  auto workflow_bible_ref_lookup = std::make_shared<bibstd::workflow::workflow_bible_ref_lookup>(setting_store, lua_engine);
+  auto workflow_bible_ref_lookup = std::make_shared<bibstd::workflow::workflow_bible_ref_lookup>(setting_store, lua_engine, scope_factory);
   auto workflow_bible_ref_copy = std::make_shared<bibstd::workflow::workflow_bible_ref_copy>(setting_store, workflow_scripture);
   // clang-format on
   lua_engine->load_scripts();

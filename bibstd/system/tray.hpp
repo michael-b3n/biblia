@@ -3,6 +3,7 @@
 #include "bibstd/system/windows/message_loop.hpp"
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/util/scope_guard.hpp>
 
 #include <tray.hpp>
@@ -51,7 +52,9 @@ public: // Typedefs
   using entry_type = std::variant<button, label, separator, toggle>;
 
 public: // Static modifiers
-  [[nodiscard]] static auto init(icon_buffer icon, std::vector<entry_type>&& entries) -> arcstd::util::shared_scope_guard;
+  [[nodiscard]] static auto init(
+    icon_buffer icon, std::vector<entry_type>&& entries, arcstd::execution::scope_factory& scope_factory
+  ) -> arcstd::util::shared_scope_guard;
 
   ///
   /// Change the text of an entry, e.g. after a language change. Ignored if no tray exists.

@@ -52,8 +52,19 @@ namespace
 
 ///
 ///
-workflow_hotkey::workflow_hotkey(std::shared_ptr<arcstd::setting::setting_store> setting_store)
+workflow_hotkey::callback_data::callback_data(arcstd::execution::scope_factory& scope_factory)
+  : connections{scope_factory}
+{
+}
+
+///
+///
+workflow_hotkey::workflow_hotkey(
+  std::shared_ptr<arcstd::setting::setting_store> setting_store, arcstd::execution::scope_factory& scope_factory
+)
   : setting_store_{std::move(setting_store)}
+  , scope_factory_{&scope_factory}
+  , scope_{scope_factory.make_scope()}
   , hotkey_guard_{system::hotkey::init()}
 {
 }
@@ -74,7 +85,7 @@ auto workflow_hotkey::register_callback(const path_type& path, const key_modifie
   }
   auto shared_sig = std::make_shared<arcstd::signal::signal_type<void()>>();
 
-  decltype(auto) data = callbacks_[path];
+  auto& data = callbacks_.try_emplace(path, *scope_factory_).first->second;
   data.shared_sig = shared_sig;
   data.modifier_setting = setting_store_->create_setting(modifier_setting_path(path), default_modifier);
   data.key_setting = setting_store_->create_setting(
@@ -137,7 +148,7 @@ auto workflow_hotkey::apply_hotkey_impl(const path_type& path) -> void
             (*s)();
           }
         };
-        scope_.launch(emit_signal);
+        scope_->launch(emit_signal, {});
       }
     );
     data.registered = combination;

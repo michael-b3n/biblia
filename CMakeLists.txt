@@ -71,6 +71,7 @@ enable_testing()
 # The general libraries, see arca/README.md. Their tests run here too, bibstd_test uses their helpers.
 set(ARCA_BUILD_TESTS ON)
 add_subdirectory(arca)
+add_subdirectory(libs_external/beman_execution)
 add_subdirectory(libs_external/sfsm)
 add_subdirectory(libs_external/traypp)
 

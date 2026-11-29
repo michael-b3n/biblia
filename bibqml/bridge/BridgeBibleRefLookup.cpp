@@ -20,11 +20,13 @@ namespace bibqml
 BridgeBibleRefLookup::BridgeBibleRefLookup(
   std::shared_ptr<bibstd::workflow::workflow_bible_ref_lookup> workflowBibleRefLookup,
   std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+  arcstd::execution::scope_factory& scopeFactory,
   const arcstd::util::non_owning_ptr<QObject> parent
 )
   : QObject{parent}
   , workflowBibleRefLookup_{std::move(workflowBibleRefLookup)}
   , workflowScripture_{std::move(workflowScripture)}
+  , scope_{scopeFactory.make_scope()}
 {
 }
 
@@ -69,7 +71,7 @@ void BridgeBibleRefLookup::lookupChapter(const QString& bookId, const int chapte
 ///
 void BridgeBibleRefLookup::disconnect()
 {
-  scope_.stop();
+  scope_->stop();
 }
 
 ///
@@ -103,7 +105,7 @@ void BridgeBibleRefLookup::start(std::vector<bibstd::bible::reference_range>&& r
     LOG_ERROR("bible reference lookup failed: {}", arcstd::util::exception_report(error));
     QMetaObject::invokeMethod(this, std::move(finish), Qt::QueuedConnection);
   };
-  scope_.launch(std::move(lookup), std::move(failed));
+  scope_->launch(std::move(lookup), std::move(failed));
 }
 
 } // namespace bibqml

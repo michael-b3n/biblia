@@ -20,11 +20,13 @@ namespace bibqml
 BridgeBibleRefCopy::BridgeBibleRefCopy(
   std::shared_ptr<bibstd::workflow::workflow_bible_ref_copy> workflowBibleRefCopy,
   std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+  arcstd::execution::scope_factory& scopeFactory,
   const arcstd::util::non_owning_ptr<QObject> parent
 )
   : QObject{parent}
   , workflowBibleRefCopy_{std::move(workflowBibleRefCopy)}
   , workflowScripture_{std::move(workflowScripture)}
+  , scope_{scopeFactory.make_scope()}
 {
 }
 
@@ -72,14 +74,14 @@ void BridgeBibleRefCopy::copy(
     LOG_ERROR("bible reference copy failed: {}", arcstd::util::exception_report(error));
     QMetaObject::invokeMethod(this, [finish]() { finish(false); }, Qt::QueuedConnection);
   };
-  scope_.launch(std::move(copy), std::move(failed));
+  scope_->launch(std::move(copy), std::move(failed));
 }
 
 ///
 ///
 void BridgeBibleRefCopy::disconnect()
 {
-  scope_.stop();
+  scope_->stop();
 }
 
 } // namespace bibqml

@@ -4,9 +4,11 @@
 #include "bibstd/workflow/workflow_base.hpp"
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/setting/setting_store.hpp>
 #include <arcstd/signal/common.hpp>
 #include <arcstd/signal/queued_connections.hpp>
+#include <arcstd/util/non_owning_ptr.hpp>
 #include <arcstd/util/scope_guard.hpp>
 
 #include <memory>
@@ -33,6 +35,8 @@ class workflow_hotkey final : public workflow_base<void>
 
   struct callback_data final
   {
+    explicit callback_data(arcstd::execution::scope_factory& scope_factory);
+
     std::shared_ptr<arcstd::signal::signal_type<void()>> shared_sig;
 
     // Created on registration. A change registers the hotkey anew on another thread, so not at once.
@@ -45,7 +49,8 @@ class workflow_hotkey final : public workflow_base<void>
 
   // Variables
   const std::shared_ptr<arcstd::setting::setting_store> setting_store_;
-  arcstd::execution::scope scope_;
+  const arcstd::util::non_owning_ptr<arcstd::execution::scope_factory> scope_factory_;
+  const std::unique_ptr<arcstd::execution::scope> scope_;
   const arcstd::util::shared_scope_guard hotkey_guard_;
   mutable std::mutex mtx_;
   std::unordered_map<std::string, callback_data> callbacks_;
@@ -57,7 +62,9 @@ public: // Typedefs
   using shared_sig_type = decltype(callback_data::shared_sig);
 
 public: // Structors
-  workflow_hotkey(std::shared_ptr<arcstd::setting::setting_store> setting_store);
+  workflow_hotkey(
+    std::shared_ptr<arcstd::setting::setting_store> setting_store, arcstd::execution::scope_factory& scope_factory
+  );
   ~workflow_hotkey() noexcept override;
 
 public: // Modifiers

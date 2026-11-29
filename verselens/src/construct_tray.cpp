@@ -60,8 +60,12 @@ struct tray_button final
 
 ///
 ///
-auto construct_tray(QGuiApplication& app, bridge_instance& bridge, translations_instance& translations)
-  -> arcstd::util::shared_scope_guard
+auto construct_tray(
+  QGuiApplication& app,
+  bridge_instance& bridge,
+  translations_instance& translations,
+  arcstd::execution::scope_factory& scope_factory
+) -> arcstd::util::shared_scope_guard
 {
   const auto do_on_exit = [&app, &bridge, &translations]() { quit_application(app, bridge, translations); };
   const auto open_github = []() { std::ignore = bibstd::system::open_browser::open(std::string{version::repository_url}); };
@@ -80,7 +84,7 @@ auto construct_tray(QGuiApplication& app, bridge_instance& bridge, translations_
     std::back_inserter(entries),
     [](const auto& button) { return bibstd::system::tray::button{.text = tray_name(button.key), .callback = button.callback}; }
   );
-  auto guard = bibstd::system::tray::init(bibstd::system::tray::icon_buffer{icon_view}, std::move(entries));
+  auto guard = bibstd::system::tray::init(bibstd::system::tray::icon_buffer{icon_view}, std::move(entries), scope_factory);
 
   if(const auto* const names = bibqml::Translations::instance(); names != nullptr)
   {

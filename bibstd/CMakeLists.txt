@@ -47,6 +47,7 @@ find_package(pugixml REQUIRED)
 #
 target_link_libraries(${PROJECT_NAME}
   PUBLIC arcstd
+  PUBLIC beman::execution
   PUBLIC bibocr
   PUBLIC tray::tray
   PUBLIC sfsm::sfsm

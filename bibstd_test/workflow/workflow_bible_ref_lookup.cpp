@@ -4,6 +4,7 @@
 #include "test_utils/wait_until.hpp"
 
 #include <arcstd/lua/lua_engine.hpp>
+#include <bibstd/execution/parallel_scope_factory.hpp>
 #include <bibstd/lua/bundled_scripts.hpp>
 #include <bibstd/system/locale.hpp>
 #include <bibstd/workflow/workflow_bible_ref_lookup.hpp>
@@ -54,6 +55,7 @@ constexpr auto plain_script = R"(
 ///
 struct lookup_fixture final
 {
+  bibstd::execution::parallel_scope_factory scope_factory;
   arcstd::test_utils::temp_folder folder;
   std::shared_ptr<arcstd::lua::lua_engine> script;
   std::shared_ptr<workflow_bible_ref_lookup> lookup;
@@ -90,7 +92,7 @@ lookup_fixture::lookup_fixture(
   }
   const auto settings = arcstd::test_utils::make_script_settings(folder.path(), !scripts.empty());
   script = std::make_shared<arcstd::lua::lua_engine>(settings, lua::bundled::all);
-  lookup = std::make_shared<workflow_bible_ref_lookup>(settings, script);
+  lookup = std::make_shared<workflow_bible_ref_lookup>(settings, script, scope_factory);
   // Last, as the app does
   arcstd::test_utils::load_scripts(*script);
 }

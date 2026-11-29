@@ -6,6 +6,7 @@
 
 #include <arcstd/cache/cache_store.hpp>
 #include <arcstd/lua/lua_engine.hpp>
+#include <bibstd/execution/parallel_scope_factory.hpp>
 #include <bibstd/lua/bundled_scripts.hpp>
 #include <bibstd/workflow/workflow_scripture.hpp>
 #include <bibstd/workflow/workflow_scripture_store.hpp>
@@ -57,6 +58,7 @@ constexpr auto scripture_script = R"(
 ///
 struct scripture_fixture final
 {
+  bibstd::execution::parallel_scope_factory scope_factory;
   arcstd::test_utils::temp_folder folder;
   std::shared_ptr<arcstd::lua::lua_engine> script;
   std::shared_ptr<arcstd::cache::cache_store> cache;
@@ -110,7 +112,7 @@ scripture_fixture::scripture_fixture(
   const auto settings = arcstd::test_utils::make_script_settings(folder.path(), true);
   script = std::make_shared<arcstd::lua::lua_engine>(settings, lua::bundled::all);
   cache = std::make_shared<arcstd::cache::cache_store>(settings->data_folder(), script);
-  scripture = std::make_shared<workflow_scripture>(settings, script);
+  scripture = std::make_shared<workflow_scripture>(settings, script, scope_factory);
   // Last, as the app does
   arcstd::test_utils::load_scripts(*script);
 }

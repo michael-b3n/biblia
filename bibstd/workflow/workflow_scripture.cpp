@@ -90,11 +90,14 @@ auto workflow_scripture::versification_wrapper::get() const -> const bible::vers
 ///
 ///
 workflow_scripture::workflow_scripture(
-  std::shared_ptr<arcstd::setting::setting_store> setting_store, std::shared_ptr<arcstd::lua::lua_engine> lua_engine
+  std::shared_ptr<arcstd::setting::setting_store> setting_store,
+  std::shared_ptr<arcstd::lua::lua_engine> lua_engine,
+  arcstd::execution::scope_factory& scope_factory
 )
   : workflow_base{setting_store}
   , lua_engine_{lua_engine}
   , workflow_scripture_store_{std::make_unique<workflow_scripture_store>(std::move(setting_store), std::move(lua_engine))}
+  , connections_{scope_factory}
 {
   update_scripture_name_setting();
 

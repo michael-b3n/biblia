@@ -63,7 +63,9 @@ namespace
 ///
 ///
 translations_instance::translations_instance(
-  std::unique_ptr<bibqml::Translations> translations, const language_setting_type language_setting
+  std::unique_ptr<bibqml::Translations> translations,
+  const language_setting_type language_setting,
+  arcstd::execution::scope_factory& scope_factory
 )
   : translations_{std::move(translations)}
   , language_setting_{language_setting}
@@ -73,6 +75,7 @@ translations_instance::translations_instance(
     // Without a language setting the translations stay in their default language.
     return;
   }
+  connections_.emplace(scope_factory);
   translations_->setLanguage(QString::fromStdString(language_setting_->value()));
   language_setting_->connect_queued(
     &arcstd::setting::setting_signals::value_changed,
@@ -84,7 +87,7 @@ translations_instance::translations_instance(
         Qt::QueuedConnection
       );
     },
-    connections_
+    *connections_
   );
 }
 
@@ -110,7 +113,10 @@ translations_instance::~translations_instance() noexcept = default;
 ///
 auto translations_instance::disconnect() -> void
 {
-  connections_.disconnect();
+  if(connections_)
+  {
+    connections_->disconnect();
+  }
 }
 
 ///
@@ -136,7 +142,7 @@ auto read_language_setting(const std::filesystem::path& data_folder) -> std::opt
 
 ///
 ///
-auto construct_translations(backend_instance& backend) -> translations_instance
+auto construct_translations(backend_instance& backend, arcstd::execution::scope_factory& scope_factory) -> translations_instance
 {
   try
   {
@@ -148,7 +154,7 @@ auto construct_translations(backend_instance& backend) -> translations_instance
       std::ranges::contains(languages, preferred_language) ? preferred_language : languages.front(),
       std::make_shared<arcstd::setting::setting_validator_list<std::string>>(languages)
     );
-    return translations_instance{std::move(translations), language_setting};
+    return translations_instance{std::move(translations), language_setting, scope_factory};
   }
   catch(...)
   {

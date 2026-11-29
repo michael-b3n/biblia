@@ -5,6 +5,7 @@
 #include "bibstd/workflow/workflow_base.hpp"
 #include "bibstd/workflow/workflow_settings_base.hpp"
 
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/lua/lua_engine.hpp>
 #include <arcstd/lua/script_table.hpp>
 #include <arcstd/signal/queued_connections.hpp>
@@ -99,7 +100,9 @@ public: // Typedefs
 
 public: // Structors
   workflow_bible_ref_lookup(
-    std::shared_ptr<arcstd::setting::setting_store> setting_store, std::shared_ptr<arcstd::lua::lua_engine> lua_engine
+    std::shared_ptr<arcstd::setting::setting_store> setting_store,
+    std::shared_ptr<arcstd::lua::lua_engine> lua_engine,
+    arcstd::execution::scope_factory& scope_factory
   );
   ~workflow_bible_ref_lookup() noexcept override;
 

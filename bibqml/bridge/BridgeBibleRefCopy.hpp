@@ -1,6 +1,7 @@
 #pragma once
 
 #include <arcstd/execution/scope.hpp>
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
 
 #include <QObject>
@@ -34,12 +35,13 @@ class BridgeBibleRefCopy final : public QObject
   const std::shared_ptr<bibstd::workflow::workflow_bible_ref_copy> workflowBibleRefCopy_;
   const std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture_;
   bool running_{false};
-  arcstd::execution::scope scope_;
+  std::unique_ptr<arcstd::execution::scope> scope_;
 
 public: // Structors
   explicit BridgeBibleRefCopy(
     std::shared_ptr<bibstd::workflow::workflow_bible_ref_copy> workflowBibleRefCopy,
     std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+    arcstd::execution::scope_factory& scopeFactory,
     arcstd::util::non_owning_ptr<QObject> parent = nullptr
   );
   ~BridgeBibleRefCopy() noexcept override;

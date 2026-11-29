@@ -6,6 +6,7 @@
 #include "test_utils/wait_until.hpp"
 
 #include <arcstd/lua/lua_engine.hpp>
+#include <bibstd/execution/parallel_scope_factory.hpp>
 #include <bibstd/lua/bundled_scripts.hpp>
 #include <bibstd/system/locale.hpp>
 #include <bibstd/workflow/workflow_bible_ref_copy.hpp>
@@ -53,6 +54,7 @@ constexpr auto scripture_script = R"(
 ///
 struct copy_fixture final
 {
+  bibstd::execution::parallel_scope_factory scope_factory;
   bibstd::test_utils::clipboard_restorer clipboard;
   arcstd::test_utils::temp_folder folder;
   std::shared_ptr<arcstd::lua::lua_engine> script;
@@ -75,7 +77,7 @@ copy_fixture::copy_fixture(const std::string_view name, const bool with_scriptur
   }
   const auto settings = arcstd::test_utils::make_script_settings(folder.path(), with_scripture);
   script = std::make_shared<arcstd::lua::lua_engine>(settings, lua::bundled::all);
-  scripture = std::make_shared<workflow_scripture>(settings, script);
+  scripture = std::make_shared<workflow_scripture>(settings, script, scope_factory);
   copy = std::make_shared<workflow_bible_ref_copy>(settings, scripture);
   // Last, as the app does
   arcstd::test_utils::load_scripts(*script);

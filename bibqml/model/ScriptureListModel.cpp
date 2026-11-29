@@ -189,10 +189,14 @@ public: // Operators
 ///
 ///
 ScriptureListModel::ScriptureListModel(
-  std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture, const arcstd::util::non_owning_ptr<QObject> parent
+  std::shared_ptr<bibstd::workflow::workflow_scripture> workflowScripture,
+  arcstd::execution::scope_factory& scopeFactory,
+  const arcstd::util::non_owning_ptr<QObject> parent
 )
   : QAbstractListModel{parent}
   , workflowScripture_{std::move(workflowScripture)}
+  , connections_{scopeFactory}
+  , scope_{scopeFactory.make_scope()}
   , machine_{std::make_unique<MachineHolder>(*this)}
 {
   // The rows hold the texts of one scripture, another one or other scripts fetch them again
@@ -349,7 +353,7 @@ void ScriptureListModel::disconnect()
 {
   connections_.disconnect();
   std::ignore = dispatch(sm::e_exit{});
-  scope_.stop();
+  scope_->stop();
 }
 
 ///
@@ -468,7 +472,7 @@ bool ScriptureListModel::hasRoomFor(const std::size_t count) const
 void ScriptureListModel::startFetch(sm::s_loading& loading)
 {
   loading.stop = std::stop_source{};
-  scope_.launch([this, load = loading.load, token = loading.stop.get_token()]() { fetchLoad(load, token); });
+  scope_->launch([this, load = loading.load, token = loading.stop.get_token()]() { fetchLoad(load, token); }, {});
 }
 
 ///

@@ -109,6 +109,7 @@ BridgeBibleRefOcr::BridgeBibleRefOcr(
   std::shared_ptr<bibstd::workflow::workflow_bible_ref_ocr_auto> workflowBibleRefOcrAuto,
   const std::shared_ptr<bibstd::workflow::workflow_hotkey>& workflowHotkey,
   const std::shared_ptr<arcstd::setting::setting_store>& workflowSettings,
+  arcstd::execution::scope_factory& scopeFactory,
   const arcstd::util::non_owning_ptr<QObject> parent
 )
   : QObject{parent}
@@ -118,6 +119,7 @@ BridgeBibleRefOcr::BridgeBibleRefOcr(
       manualSearchPath, bibstd::system::hotkey_common::key_modifier::alt, bibstd::system::hotkey_common::key::vk_f
     )}
   , autoSearchSetting_{createAutoSearchSetting(*workflowSettings)}
+  , connections_{scopeFactory}
 {
   connections_.connect(*manualSearchSig_, [this]() { runManualSearch(); });
 

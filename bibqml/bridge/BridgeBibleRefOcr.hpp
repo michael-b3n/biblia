@@ -2,6 +2,7 @@
 
 #include "bibqml/util/ScreenConversion.hpp"
 
+#include <arcstd/execution/scope_factory.hpp>
 #include <arcstd/setting/setting_type_erased.hpp>
 #include <arcstd/signal/queued_connections.hpp>
 #include <arcstd/util/non_owning_ptr.hpp>
@@ -67,6 +68,7 @@ public: // Structors
     std::shared_ptr<bibstd::workflow::workflow_bible_ref_ocr_auto> workflowBibleRefOcrAuto,
     const std::shared_ptr<bibstd::workflow::workflow_hotkey>& workflowHotkey,
     const std::shared_ptr<arcstd::setting::setting_store>& workflowSettings,
+    arcstd::execution::scope_factory& scopeFactory,
     arcstd::util::non_owning_ptr<QObject> parent = nullptr
   );
 
